@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Startup Act Tunisie — Présentation interactive</title>
+<style>
+:root{--bg:#f3f5fb;--tx:#141a2a;--mu:#5b6579;--gl:rgba(255,255,255,.72);--bd:rgba(20,26,42,.12);--a1:#e8112d;--a2:#ff8a3d;--a3:#10b981;--sh:0 10px 30px rgba(20,26,42,.12);box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f1a;--tx:#eef1f8;--mu:#97a2b8;--gl:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--sh:0 10px 30px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0f1a;--tx:#eef1f8;--mu:#97a2b8;--gl:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--sh:0 10px 30px rgba(0,0,0,.45);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.32;animation:dr 16s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:380px;height:380px;background:var(--a1);top:-100px;left:-80px}
+.bg i:nth-child(2){width:340px;height:340px;background:var(--a2);right:-100px;top:30%;animation-delay:-5s}
+.bg i:nth-child(3){width:380px;height:380px;background:var(--a3);bottom:-140px;left:35%;animation-delay:-10s}
+@keyframes dr{to{transform:translate(80px,50px) scale(1.2)}}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:56px}
+.ttl{flex:1;font-weight:800;font-size:clamp(16px,3.4vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hint{color:var(--mu);font-size:12px}
+.stage{position:relative;flex:1;min-height:0}
+.view{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(.86);transform-origin:var(--ox,50%) var(--oy,50%);transition:opacity .45s,transform .5s cubic-bezier(.2,.9,.3,1),visibility .45s}
+.view.on{opacity:1;visibility:visible;transform:none}
+#v-home:not(.on){transform:scale(1.35)}
+.glass{background:var(--gl);border:1px solid var(--bd);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--sh)}
+.btn{border:0;border-radius:12px;padding:9px 15px;font:600 14px inherit;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--a1),var(--a2));transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,17,45,.35)}.btn:active{transform:scale(.94)}
+.btn.g{background:var(--gl);color:var(--tx);border:1px solid var(--bd)}.btn.ok{background:var(--a3)}
+#back{animation:in .4s}@keyframes in{from{opacity:0;transform:translateX(-14px)}}
+#svg{width:100%;height:100%}
+svg text{fill:var(--tx);font-family:inherit}
+.node{cursor:pointer;animation:fl 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fl{50%{transform:translateY(-9px)}}
+.node circle{stroke:var(--bd);stroke-width:2;transition:filter .3s}.node:hover circle{filter:brightness(1.25)}
+.ln{stroke:var(--bd);stroke-width:2;fill:none;stroke-dasharray:300;stroke-dashoffset:300;animation:dw 1.2s forwards}
+@keyframes dw{to{stroke-dashoffset:0}}
+.ring{animation:pr 2.5s ease-out infinite;transform-box:fill-box;transform-origin:center;fill:none;stroke:var(--a1);stroke-width:3}
+@keyframes pr{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.tools{position:absolute;left:14px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pane{height:100%;max-width:920px;margin:auto;padding:4px 14px 14px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.row{display:flex;gap:14px;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:12px 14px}
+.fld label{display:flex;justify-content:space-between;font-weight:600;font-size:13px}.fld label span{color:var(--a1)}
+input[type=range]{width:100%;accent-color:var(--a1);margin:2px 0}
+select{width:100%;padding:6px;border-radius:10px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);font:inherit}
+.gauge{position:relative;width:clamp(100px,22vw,150px);aspect-ratio:1;flex:none}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}.gauge circle{fill:none;stroke-width:12;stroke-linecap:round}
+#gr{transition:stroke-dashoffset .8s cubic-bezier(.3,1,.4,1),stroke .4s}
+.gauge div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(22px,5vw,32px);font-weight:800}
+.gauge small{font-size:11px;color:var(--mu);font-weight:400}
+.verdict{font-weight:700;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:99px;font-size:12px;background:var(--gl);border:1px solid var(--bd);transition:all .4s}
+.chip.ok{background:rgba(16,185,129,.2);border-color:var(--a3);transform:scale(1.05)}.chip.ko{background:rgba(232,17,45,.12);border-color:var(--a1)}
+.tgs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tg{border:1px solid var(--bd);background:var(--gl);color:var(--tx);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer;transition:all .3s}
+.tg.on{background:var(--a3);border-color:var(--a3);color:#fff;transform:scale(1.05)}
+.big{font-size:clamp(28px,7vw,44px);font-weight:800;line-height:1.1;background:linear-gradient(90deg,var(--a3),#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);font-size:12px}
+.cb{height:12px;border-radius:99px;background:var(--bd);overflow:hidden;margin:3px 0 8px}.cb i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.3,1,.4,1)}
+.bars{flex:1;min-height:70px;max-height:200px;display:flex;align-items:flex-end;gap:6px;margin-bottom:20px;padding:0 4px}
+.bars div{flex:1;border-radius:8px 8px 2px 2px;background:linear-gradient(var(--a2),var(--a1));transition:height .7s cubic-bezier(.3,1.2,.4,1);position:relative}
+.bars div::after{content:attr(data-y);position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu)}
+.sl{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.sc{width:100%;max-width:700px;padding:clamp(16px,4vh,34px);text-align:center}
+.sc.fr{animation:sr .5s cubic-bezier(.2,.9,.3,1)}.sc.fl{animation:sl .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes sr{from{opacity:0;transform:translateX(70px)}}@keyframes sl{from{opacity:0;transform:translateX(-70px)}}
+.num{font-size:clamp(40px,10vh,70px);font-weight:800;line-height:1;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.num small{font-size:.35em;color:var(--mu);-webkit-text-fill-color:var(--mu)}
+.sc h2{margin:8px 0 6px;font-size:clamp(20px,4.5vw,30px)}.sc p{margin:0 0 14px;color:var(--mu);font-size:clamp(14px,2.6vw,18px)}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:4px}
+.dots{display:flex;gap:7px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--bd);cursor:pointer;transition:all .3s}
+.dots i.on{background:var(--a1);transform:scale(1.4)}.dots i.dn{background:var(--a3)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pc{padding:12px;cursor:pointer;transition:transform .2s}.pc:hover{transform:translateY(-4px)}.pc b{display:block}
+.rip,.cf{position:fixed;pointer-events:none;z-index:99}
+.rip{width:50px;height:50px;border-radius:50%;background:var(--a1);opacity:.35;transform:translate(-50%,-50%) scale(0);animation:rp .6s ease-out forwards}
+@keyframes rp{to{transform:translate(-50%,-50%) scale(3.5);opacity:0}}
+.cf{width:9px;height:13px;animation:cf 1.4s ease-out forwards}@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(max-width:560px){.hint{display:none}.row{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media print{.bg,.top .btn,.tools,.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div id="app">
+<div class="top"><button class="btn g" id="back" hidden>← Carte mentale</button><div class="ttl" id="ttl"><b>Startup Act Tunisie</b> · carte mentale</div><span class="hint">Échap : retour · ← → : étapes</span></div>
+<div class="stage" id="stage">
+
+<div class="view on" id="v-home"><svg id="svg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte mentale"></svg>
+<div class="tools"><button class="btn" id="tour">▶ Visite guidée</button><button class="btn g" id="rep">↻ Rejouer</button><span class="sub" id="tip">Clique sur un nœud pour l’ouvrir</span></div></div>
+
+<div class="view" id="v-lab"><div class="pane">
+<div class="row glass" style="padding:12px 14px"><div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="var(--bd)"/><circle id="gr" cx="60" cy="60" r="54" stroke="var(--a1)" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg><div><span id="gp">0%</span><small>critères</small></div></div>
+<div style="flex:1"><div class="verdict" id="vd"></div><div class="chips" id="chips"></div></div></div>
+<div class="g2 glass">
+<div class="fld"><label>Âge <span id="v_age"></span></label><input type="range" id="age" min="0" max="12" value="1"></div>
+<div class="fld"><label>Employés <span id="v_emp"></span></label><input type="range" id="emp" min="0" max="150" value="5"></div>
+<div class="fld"><label>Capital détenu (personnes / fonds) <span id="v_cap"></span></label><input type="range" id="cap" min="0" max="100" value="100"></div>
+<div class="fld"><label>Chiffre d’affaires <span id="v_ca"></span></label><input type="range" id="ca" min="0" max="30" step="0.5" value="0.5"></div></div>
+<div class="tgs" id="tgs"></div></div></div>
+
+<div class="view" id="v-av"><div class="pane">
+<div class="row glass" style="padding:12px 14px"><div><div class="sub">Économie estimée sur 3 ans</div><div class="big" id="tot">0 TND</div></div>
+<div style="flex:1"><div class="sub">Sans label</div><div class="cb"><i id="b1" style="background:var(--a1);width:0"></i></div><div class="sub">Avec label Startup</div><div class="cb"><i id="b2" style="background:var(--a3);width:0"></i></div></div></div>
+<div class="sub" style="text-align:center">Économie par année (IS + charges patronales)</div><div class="bars" id="bars"></div>
+<div class="g2 glass">
+<div class="fld"><label>Salariés <span id="v_n"></span></label><input type="range" id="n" min="0" max="60" value="6"></div>
+<div class="fld"><label>Salaire brut / mois <span id="v_sal"></span></label><input type="range" id="sal" min="800" max="8000" step="100" value="2000"></div>
+<div class="fld"><label>Bénéfice annuel <span id="v_ben"></span></label><input type="range" id="ben" min="0" max="500000" step="5000" value="80000"></div>
+<div class="fld"><label>Taux d’IS standard</label><select id="is"><option value="15">15 %</option><option value="20">20 %</option><option value="35">35 %</option></select></div></div></div></div>
+
+<div class="view" id="v-st"><div class="pane"><div class="sl" id="sl"></div>
+<div class="nav"><button class="btn g" id="pv">←</button><div class="dots" id="dots"></div><button class="btn g" id="nx">→</button></div></div></div>
+
+<div class="view" id="v-liv"><div class="pane"><div class="cards" id="cds"></div>
+<div class="glass" style="padding:12px 14px"><div class="sub">Éligibilité</div><b id="l1"></b><div class="sub" style="margin-top:6px">Avantages</div><b id="l2"></b></div>
+<div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap"><button class="btn" id="cp">Copier le processus complet</button><button class="btn g" onclick="window.print()">Imprimer / PDF</button><span class="sub" id="cm"></span></div></div></div>
+
+</div></div>
+<script>
+const $=id=>document.getElementById(id),fm=v=>Math.round(v).toLocaleString("fr-FR")+" TND";
+function tw(el,v,f){const a=+el._v||0,t0=performance.now();el._v=v;(function s(t){const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=f(a+(v-a)*e);if(k<1)requestAnimationFrame(s)})(t0)}
+function pop(el){el.animate([{transform:"scale(1)"},{transform:"scale(.92)"},{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:420})}
+function boom(){const c=["#e8112d","#ff8a3d","#10b981","#22d3ee","#f2b705"];for(let i=0;i<50;i++){const p=document.createElement("i");p.className="cf";p.style.cssText=`left:50%;top:35%;background:${c[i%5]};--x:${Math.random()*700-350}px;--y:${Math.random()*520-120}px;--r:${Math.random()*720}deg`;document.body.appendChild(p);setTimeout(()=>p.remove(),1400)}}
+const ST={2:[["Identifiant unique (RNE)","Obtenu à l’immatriculation, il sert aussi d’identifiant fiscal."],["Déclaration d’existence","Dépôt à la recette des finances et obtention du matricule fiscal."],["Régime de TVA","Choix du régime et des obligations déclaratives."],["Comptabilité","Tenue conforme au système comptable des entreprises."],["Attestation d’exonération","Avec le label : exonération d’IS pendant 8 ans."]],
+3:[["Affiliation CNSS","Immatriculation de l’entreprise comme employeur."],["Déclaration d’embauche","Chaque salarié est déclaré avant sa prise de poste."],["Assurance accident du travail","Couverture obligatoire des salariés."],["Cotisations patronales","Avec le label : part patronale prise en charge par l’État pendant 3 ans."],["Bourse des fondateurs","Dossier de soutien et congé startup d’un an."]],
+4:[["Code en douane","Indispensable pour importer ou exporter."],["Franchise des équipements","Avec le label : équipements importés exonérés de droits."],["Opérateur économique agréé","Option : procédures douanières simplifiées."],["Compte en devises","Paiements à l’étranger facilités pour les startups."]],
+5:[["Choisir le statut","SUARL, SARL, SA ou SAS selon associés et financement."],["Rédiger les statuts","Associés, capital, objet social."],["Déposer le capital","Dépôt bancaire et attestation de dépôt."],["Guichet unique (RNE)","Immatriculation en ligne de la société."],["Publication au JORT","Publication légale de la création."]],
+6:[["Recherche d’antériorité","Vérifier que l’invention est nouvelle."],["Rédiger le dossier","Description, revendications et dessins."],["Dépôt à l’INNORPI","Dépôt national et date de priorité."],["Examen et délivrance","Brevet valable 20 ans."],["Extension internationale","Procédure PCT via l’OMPI dans les 12 mois."]]};
+const MM=[["Labellisation","🏷️","#e8112d"],["Avantages","🎁","#10b981"],["Fiscal","🧾","#8b5cf6"],["Social","👥","#ff8a3d"],["Douane","🚢","#3b82f6"],["Création","🏢","#ec4899"],["Brevet","💡","#64748b"],["Livrable","📋","#14b8a6"]];
+const D={};for(const k in ST)D[k]=new Set();
+let cur=-1,tid=null,kk=2,ci=0;
+/* map */
+function badge(k){return ST[k]?D[k].size+"/"+ST[k].length:""}
+function draw(){let h=`<defs><radialGradient id="cg"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e8112d"/></radialGradient></defs>`;
+MM.forEach((m,k)=>{const a=(k*45-90)*Math.PI/180;m.x=400+265*Math.cos(a);m.y=400+265*Math.sin(a);h+=`<path class="ln" d="M400 400L${m.x} ${m.y}" style="animation-delay:${k*.12}s"/>`});
+h+=`<g><circle class="ring" cx="400" cy="400" r="80"/><circle cx="400" cy="400" r="80" fill="url(#cg)"/><text x="400" y="394" text-anchor="middle" font-size="24" font-weight="800" style="fill:#fff">Startup</text><text x="400" y="424" text-anchor="middle" font-size="24" font-weight="800" style="fill:#fff">Act TN</text></g>`;
+MM.forEach((m,k)=>{h+=`<g class="node" data-k="${k}" style="animation-delay:${-k*.6}s"><circle cx="${m.x}" cy="${m.y}" r="50" fill="${m[2]}"/><text x="${m.x}" y="${m.y+13}" text-anchor="middle" font-size="36">${m[1]}</text><text x="${m.x}" y="${m.y+80}" text-anchor="middle" font-size="24" font-weight="700">${m[0]}</text><text id="bd${k}" x="${m.x}" y="${m.y+104}" text-anchor="middle" font-size="18" style="fill:var(--mu)">${badge(k)}</text></g>`});
+$("svg").innerHTML=h;$("svg").querySelectorAll(".node").forEach(n=>n.onclick=()=>{stop();open(+n.dataset.k,n)})}
+function setBadges(){MM.forEach((m,k)=>{const e=$("bd"+k);if(e)e.textContent=badge(k)})}
+/* navigation */
+const V=["lab","av","st","st","st","st","st","liv"];
+function open(k,node){stop();const sr=$("stage").getBoundingClientRect(),r=(node?node.getBoundingClientRect():sr);$("stage").style.setProperty("--ox",(r.left+r.width/2-sr.left)+"px");$("stage").style.setProperty("--oy",(r.top+r.height/2-sr.top)+"px");
+cur=k;document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));$("v-"+V[k]).classList.add("on");$("back").hidden=false;$("ttl").innerHTML=MM[k][1]+" <b>"+MM[k][0]+"</b>";
+if(k===0)elig();if(k===1)sav();if(ST[k]){kk=k;ci=0;slide(1)}if(k===7)liv()}
+function home(){if(cur<0)return;cur=-1;document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));$("v-home").classList.add("on");$("back").hidden=true;$("ttl").innerHTML="<b>Startup Act Tunisie</b> · carte mentale";setBadges()}
+$("back").onclick=home;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")home();if(ST[cur]){if(e.key==="ArrowRight")mv(1);if(e.key==="ArrowLeft")mv(-1)}});
+/* tour */
+function stop(){clearInterval(tid);tid=null;$("tour").textContent="▶ Visite guidée";$("tip").textContent="Clique sur un nœud pour l’ouvrir"}
+$("tour").onclick=()=>{if(tid)return stop();$("tour").textContent="⏸ Pause";let k=-1;const f=()=>{k=(k+1)%8;const n=$("svg").querySelectorAll(".node")[k];$("svg").querySelectorAll(".node").forEach(x=>x.querySelector("circle").style.strokeWidth=0);n.querySelector("circle").style.strokeWidth=7;n.querySelector("circle").style.stroke="var(--tx)";$("tip").textContent=MM[k][1]+" "+MM[k][0]+" : clique pour ouvrir";pop($("tip"))};f();tid=setInterval(f,1800)};
+$("rep").onclick=()=>{stop();draw()};
+/* step slides */
+function slide(dir){const s=ST[kk],i=ci,dn=D[kk].has(i);$("sl").innerHTML=`<div class="glass sc ${dir>0?"fr":"fl"}"><div class="num">${i+1}<small> / ${s.length}</small></div><h2>${s[i][0]}</h2><p>${s[i][1]}</p><button class="btn ${dn?"ok":""}" id="vb">${dn?"✓ Validé":"Valider cette étape"}</button></div>`;
+$("dots").innerHTML=s.map((x,j)=>`<i class="${j===i?"on":""} ${D[kk].has(j)?"dn":""}" data-j="${j}"></i>`).join("");
+$("dots").querySelectorAll("i").forEach(d=>d.onclick=()=>{const j=+d.dataset.j;ci=j>ci?(ci=j,j):(ci=j,j);slide(j>=i?1:-1)});
+$("vb").onclick=()=>{D[kk].has(i)?D[kk].delete(i):D[kk].add(i);slide(1);if(D[kk].has(i)){boom();if(allDone())setTimeout(boom,500)}}}
+function mv(d){const n=ST[kk].length;ci=(ci+d+n)%n;slide(d)}
+function allDone(){return Object.keys(ST).every(k=>D[k].size===ST[k].length)}
+$("pv").onclick=()=>mv(-1);$("nx").onclick=()=>mv(1);
+/* eligibility */
+const TG={inn:true,gro:true,sas:false},TL={inn:"💡 Innovation",gro:"📈 Fort potentiel de croissance",sas:"🏢 Société constituée"};let won=false,EL="Non évaluée";
+function tgs(){$("tgs").innerHTML=Object.keys(TL).map(k=>`<button class="tg ${TG[k]?"on":""}" data-k="${k}">${TL[k]}</button>`).join("");$("tgs").querySelectorAll(".tg").forEach(b=>b.onclick=()=>{TG[b.dataset.k]=!TG[b.dataset.k];tgs();elig()})}
+function elig(){const v=k=>+$(k).value;$("v_age").textContent=v("age")+" ans";$("v_emp").textContent=v("emp");$("v_cap").textContent=v("cap")+" %";$("v_ca").textContent=v("ca")+" M TND";
+const t=[["< 8 ans",v("age")<8],["< 100 salariés",v("emp")<100],["≥ 66 % du capital",v("cap")>=66],["CA ≤ 15 M",v("ca")<=15],["Innovation",TG.inn],["Croissance",TG.gro],["Constituée",TG.sas]];
+const n=t.filter(x=>x[1]).length,p=n/7;$("gr").style.strokeDashoffset=339.3*(1-p);$("gr").style.stroke=p===1?"var(--a3)":p>.6?"var(--a2)":"var(--a1)";tw($("gp"),p*100,x=>Math.round(x)+"%");
+$("chips").innerHTML=t.map(x=>`<span class="chip ${x[1]?"ok":"ko"}">${x[1]?"✓":"✗"} ${x[0]}</span>`).join("");
+EL=p===1?"Éligible au label Startup":"Non éligible en l’état ("+n+"/7 critères)";$("vd").innerHTML=p===1?"<span style='color:var(--a3)'>🎉 Éligible au label Startup</span>":"<span style='color:var(--a1)'>"+(7-n)+" critère(s) à corriger</span>";
+if(p===1&&!won){won=true;boom()}if(p<1)won=false}
+document.querySelectorAll("#v-lab input").forEach(i=>i.addEventListener("input",elig));tgs();elig();
+/* savings */
+let SV="Non calculé";
+function sav(){const v=k=>+$(k).value,n=v("n"),s=v("sal"),b=v("ben"),r=v("is")/100;$("v_n").textContent=n;$("v_sal").textContent=fm(s);$("v_ben").textContent=fm(b);
+const soc=n*s*12*.1657,is=b*r,tot=3*(soc+is);tw($("tot"),tot,fm);SV="Économie estimée sur 3 ans : "+fm(tot);$("b1").style.width="100%";$("b2").style.width="4%";
+const ys=[],mx=is+soc||1;for(let y=1;y<=8;y++)ys.push(is+(y<=3?soc:0));
+$("bars").innerHTML=ys.map((x,i)=>`<div data-y="A${i+1}" style="height:4px"></div>`).join("");setTimeout(()=>$("bars").querySelectorAll("div").forEach((d,i)=>d.style.height=Math.max(4,ys[i]/mx*100)+"%"),30)}
+document.querySelectorAll("#v-av input,#v-av select").forEach(i=>i.addEventListener("input",sav));sav();
+/* deliverable */
+function liv(){$("cds").innerHTML=Object.keys(ST).map(k=>{const p=D[k].size/ST[k].length*100;return `<div class="glass pc" data-k="${k}"><b>${MM[k][1]} ${MM[k][0]}</b><div class="sub">${D[k].size}/${ST[k].length} étapes</div><div class="cb"><i style="background:var(--a3);width:${p}%"></i></div></div>`}).join("");
+$("cds").querySelectorAll(".pc").forEach(c=>c.onclick=()=>open(+c.dataset.k));$("l1").textContent=EL;$("l2").textContent=SV}
+function txt(){return "PROCESSUS DE CRÉATION D’UNE STARTUP EN TUNISIE\n\nÉligibilité : "+EL+"\n"+SV+"\n\n"+Object.keys(ST).map(k=>MM[k][0].toUpperCase()+"\n"+ST[k].map((s,i)=>(D[k].has(i)?"[x] ":"[ ] ")+s[0]+" : "+s[1]).join("\n")).join("\n\n")+"\n\nÀ vérifier sur startup.gov.tn, rne.tn, cnss.tn, innorpi.tn."}
+$("cp").onclick=()=>{try{navigator.clipboard.writeText(txt()).then(()=>$("cm").textContent="Copié ✓",()=>$("cm").textContent="Copie impossible ici")}catch(e){$("cm").textContent="Copie impossible ici"}};
+document.addEventListener("click",e=>{const r=document.createElement("i");r.className="rip";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),600);const b=e.target.closest(".btn,.chip,.tg");if(b)pop(b)});
+draw();
+</script>
+</body>
+</html>
